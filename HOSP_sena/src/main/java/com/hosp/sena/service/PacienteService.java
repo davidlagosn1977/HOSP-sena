@@ -7,7 +7,9 @@ import java.util.List;
 import com.hosp.sena.exception.ValidacionException;
 import com.hosp.sena.exception.ConflictoException;
 import com.hosp.sena.exception.RecursoNoEncontradoException;
+import org.springframework.stereotype.Service;
 
+@Service
 public class PacienteService {
 
     private final PacienteDAO pacienteDAO;
