@@ -1,26 +1,31 @@
 import { useEffect, useState } from 'react'
 import { obtenerPacientes } from '../services/pacienteService.js'
 import PatientTable from '../components/common/PatientTable.jsx'
+import PatientForm from '../components/common/PatientForm.jsx'
 
 function PacientesPage() {
   const [pacientes, setPacientes] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-
+  const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [busqueda, setBusqueda] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('Todos')
 
+  const cargarPacientes = () => {
+  obtenerPacientes()
+    .then((respuesta) => {
+      setPacientes(respuesta.data)
+    })
+    .catch(() => {
+      setError('No fue posible cargar los pacientes')
+    })
+    .finally(() => {
+      setLoading(false)
+    })
+}  
+
   useEffect(() => {
-    obtenerPacientes()
-      .then((respuesta) => {
-        setPacientes(respuesta.data)
-      })
-      .catch(() => {
-        setError('No fue posible cargar los pacientes')
-      })
-      .finally(() => {
-        setLoading(false)
-      })
+    cargarPacientes()
   }, [])
 
   const pacientesFiltrados = pacientes.filter((paciente) => {
@@ -48,7 +53,19 @@ function PacientesPage() {
   return (
     <section>
       <h1>Pacientes</h1>
+      <button onClick={() => setMostrarFormulario(true)}>
+        Registrar paciente
+      </button>
 
+      {mostrarFormulario && (
+        <PatientForm
+          onPacienteRegistrado={() => {
+            cargarPacientes()
+            setMostrarFormulario(false)
+          }}
+          onCancelar={() => setMostrarFormulario(false)}
+        />
+      )}
       <input
         type="text"
         placeholder="Buscar paciente..."
