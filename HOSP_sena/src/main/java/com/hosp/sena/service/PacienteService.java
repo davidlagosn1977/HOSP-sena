@@ -224,6 +224,21 @@ public class PacienteService {
         );
         }//fin verificacion de estado activo o inactivo
     }//fin validar paciente 
-    
+      
+    //existe por documento
+    public boolean existePorDocumento(String tipoDocumento, String documento)
+        throws SQLException {
 
+        return pacienteDAO.existePorDocumento(tipoDocumento, documento);
+    }//fin existe por documento
+    
+    
+    //
+    public Paciente buscarPorDocumento(String tipoDocumento, String documento)
+        throws SQLException {
+
+        return pacienteDAO.buscarPorDocumento(tipoDocumento, documento);
+    }
+    //
+    
 }//end pacienteService

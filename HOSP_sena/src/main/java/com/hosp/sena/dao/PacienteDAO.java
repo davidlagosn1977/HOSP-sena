@@ -187,25 +187,49 @@ public class PacienteDAO {
             return resultSet.next();
             }
         }
-    }
-    
-    //fin validacion de duplicidad
+    }//fin validacion de duplicidad
     
     
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
+    //busca coincidencias al momento de hacer registro
+    public Paciente buscarPorDocumento(String tipoDocumento, String documento)
+        throws SQLException {
 
-}
+        String sql = "SELECT * FROM pacientes "
+                + "WHERE tipo_documento = ? AND documento = ?";
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+
+            statement.setString(1, tipoDocumento);
+            statement.setString(2, documento);
+
+            try (ResultSet resultSet = statement.executeQuery()) {
+
+                if (resultSet.next()) {
+
+                    Paciente paciente = new Paciente();
+
+                    paciente.setIdPaciente(resultSet.getInt("id_paciente"));
+                    paciente.setTipoDocumento(resultSet.getString("tipo_documento"));
+                    paciente.setDocumento(resultSet.getString("documento"));
+                    paciente.setNombres(resultSet.getString("nombres"));
+                    paciente.setApellidos(resultSet.getString("apellidos"));
+                    paciente.setFechaNacimiento(
+                            resultSet.getDate("fecha_nacimiento").toLocalDate()
+                    );
+                    paciente.setGenero(resultSet.getString("genero"));
+                    paciente.setTelefono(resultSet.getString("telefono"));
+                    paciente.setDireccion(resultSet.getString("direccion"));
+                    paciente.setEmail(resultSet.getString("email"));
+                    paciente.setEstado(resultSet.getString("estado"));
+
+                    return paciente;
+                }
+
+                return null;
+            }
+        }
+    }//fin buscar por documento 
+    //fin busca coincidencias al momento de hacer registro
+  
+}//fin paciente dao

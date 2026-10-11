@@ -15,6 +15,8 @@ import com.hosp.sena.dto.PacienteActualizacionDTO;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import com.hosp.sena.dto.ApiResponse;
 import java.util.List;
+import org.springframework.web.bind.annotation.RequestParam;
+import com.hosp.sena.dto.PacienteResumenDTO;
 
 @RestController
 @RequestMapping("/api/pacientes")
@@ -51,7 +53,44 @@ public class PacienteController {
                 pacientes
         );
     }
+    
+    //verificar
+    @GetMapping("/verificar")
+    public ApiResponse<PacienteResumenDTO> verificarPaciente(
+            @RequestParam String tipoDocumento,
+            @RequestParam String documento)
+            throws SQLException {
 
+        Paciente paciente = pacienteService.buscarPorDocumento(
+                tipoDocumento,
+                documento
+        );
+
+        PacienteResumenDTO resumen = null;
+
+        if (paciente != null) {
+            resumen = new PacienteResumenDTO();
+
+            resumen.setIdPaciente(paciente.getIdPaciente());
+            resumen.setTipoDocumento(paciente.getTipoDocumento());
+            resumen.setDocumento(paciente.getDocumento());
+            resumen.setNombres(paciente.getNombres());
+            resumen.setApellidos(paciente.getApellidos());
+            resumen.setTelefono(paciente.getTelefono());
+            resumen.setEmail(paciente.getEmail());
+            resumen.setEstado(paciente.getEstado());
+        }
+
+        return new ApiResponse<>(
+                true,
+                paciente != null
+                        ? "Coincidencia encontrada"
+                        : "No se encontró coincidencia",
+                resumen
+        );
+    }//end verificar
+
+    
     @PostMapping
     public ApiResponse<Void> registrar(@RequestBody PacienteRegistroDTO dto)
             throws SQLException {
