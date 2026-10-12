@@ -43,3 +43,54 @@ export async function verificarPaciente(tipoDocumento, documento) {
 
   return result
 }
+
+export async function obtenerPacientePorId(id) {
+  const response = await fetch(`/api/pacientes/${id}`)
+
+  const result = await response.json()
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.message || 'Error al consultar el paciente'
+    )
+  }
+
+  return result
+}
+
+export async function actualizarPaciente(id, paciente) {
+  const response = await fetch(`/api/pacientes/${id}`, {
+    method: 'PUT',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(paciente),
+  })
+
+  const result = await response.json()
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.message || 'Error al actualizar el paciente'
+    )
+  }
+
+  return result
+}
+
+
+export async function desactivarPaciente(id) {
+  const response = await fetch(`/api/pacientes/${id}`, {
+    method: 'DELETE',
+  })
+
+  const result = await response.json()
+
+  if (!response.ok || result.success === false) {
+    throw new Error(
+      result.message || 'Error al desactivar el paciente'
+    )
+  }
+
+  return result
+}

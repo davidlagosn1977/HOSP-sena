@@ -1,6 +1,11 @@
 import './PatientTable.css'
 
-function PatientTable({ pacientes }) {
+function PatientTable({
+  pacientes,
+  onVerPaciente,
+  onEditarPaciente,
+  onDesactivarPaciente,
+}) {
   return (
     <table className="patient-table">
       <thead>
@@ -10,6 +15,7 @@ function PatientTable({ pacientes }) {
           <th>Teléfono</th>
           <th>Correo</th>
           <th>Estado</th>
+          <th>Acciones</th>
         </tr>
       </thead>
 
@@ -28,6 +34,29 @@ function PatientTable({ pacientes }) {
                 <span className={`status-badge ${paciente.estado.toLowerCase()}`}>
                     {paciente.estado}
                 </span>
+                </td>
+                <td>
+                  <button
+                    type="button"
+                    onClick={() => onVerPaciente(paciente.idPaciente)}
+                  >
+                    Ver paciente
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onEditarPaciente(paciente.idPaciente)}
+                  >
+                    Editar
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => onDesactivarPaciente(paciente.idPaciente)}
+                  >
+                    Desactivar
+                  </button>
+
                 </td>
           </tr>
         ))}

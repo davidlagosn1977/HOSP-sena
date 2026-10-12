@@ -2,9 +2,14 @@ import { useState } from 'react'
 import {
   registrarPaciente,
   verificarPaciente,
-} from '../../services/pacienteService.js'
+} 
 
-function PatientForm({ onPacienteRegistrado, onCancelar }) {
+from '../../services/pacienteService.js'
+function PatientForm({
+  onPacienteRegistrado,
+  onCancelar,
+  onVerPaciente,
+}) {
   const [formData, setFormData] = useState({
     tipoDocumento: '',
     documento: '',
@@ -23,12 +28,14 @@ function PatientForm({ onPacienteRegistrado, onCancelar }) {
   const [pacienteEncontrado, setPacienteEncontrado] = useState(null)
   const [mostrarResumen, setMostrarResumen] = useState(false)
 
+
   const handleChange = (event) => {
     const { name, value } = event.target
 
     if (name === 'tipoDocumento' || name === 'documento') {
       setPacienteEncontrado(null)
       setMostrarResumen(false)
+  
     }
 
     setFormData({
@@ -53,6 +60,18 @@ function PatientForm({ onPacienteRegistrado, onCancelar }) {
       console.error(error)
     }
   }
+
+
+const verPaciente = () => {
+  if (!pacienteEncontrado) {
+    return
+  }
+
+  onVerPaciente(pacienteEncontrado.idPaciente)
+  setMostrarResumen(false)
+}
+
+
 
   const handleSubmit = async (event) => {
     event.preventDefault()
@@ -163,14 +182,15 @@ function PatientForm({ onPacienteRegistrado, onCancelar }) {
             onClick={() => setMostrarResumen(false)}
           >
             Volver
-          </button>
-
-          <button type="button">
+         </button>
+         <button
+            type="button"
+            onClick={verPaciente}
+          >
             Ver paciente
           </button>
-        </div>
+          </div>
       )}
-
       {/* Formulario normal */}
       {!mostrarResumen && (
         <>
