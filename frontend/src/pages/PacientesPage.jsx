@@ -1,290 +1,133 @@
-import { useEffect, useState } from 'react'
-import {
-  obtenerPacientes,
-  obtenerPacientePorId,
-  actualizarPaciente,
-  desactivarPaciente,
-} from '../services/pacienteService.js'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { obtenerPacientes, obtenerPacientePorId, desactivarPaciente } from '../services/pacienteService.js'
 import PatientTable from '../components/common/PatientTable.jsx'
+import PatientPagination from '../components/common/PatientPagination.jsx'
 import PatientForm from '../components/common/PatientForm.jsx'
+import PatientDetails from '../components/common/PatientDetails.jsx'
+import PatientEditForm from '../components/common/PatientEditForm.jsx'
+import ConfirmDialog from '../components/common/ConfirmDialog.jsx'
+import Notification from '../components/common/Notification.jsx'
 
-function PacientesPage() {
+export default function PacientesPage() {
   const [pacientes, setPacientes] = useState([])
   const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
+  const [error, setError] = useState('')
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
-  const [pacienteDetalle, setPacienteDetalle] = useState(null)
-  const [pacienteEditando, setPacienteEditando] = useState(null)
+  const [modal, setModal] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [actionError, setActionError] = useState('')
+  const [notification, setNotification] = useState('')
   const [busqueda, setBusqueda] = useState('')
   const [filtroEstado, setFiltroEstado] = useState('Todos')
-  const cargarPacientes = () => {
-  obtenerPacientes()
-    .then((respuesta) => {
-      setPacientes(respuesta.data)
-      setError('')
-    })
-    .catch((error) => {
-      setError(error.message)
-    })
-    .finally(() => {
-      setLoading(false)
-    })
-}
-const verPaciente = async (idPaciente) => {
-  try {
-    const respuesta = await obtenerPacientePorId(idPaciente)
-    setPacienteDetalle(respuesta.data)
-  } catch (error) {
-    console.error(error)
-  }
-}
+  const [pagina, setPagina] = useState(1)
+  const [cantidadPorPagina, setCantidadPorPagina] = useState(10)
+  const listRequest = useRef(0)
+  const actionRequest = useRef(0)
+  const actionLock = useRef(false)
 
-const editarPaciente = async (idPaciente) => {
-  try {
-    const respuesta = await obtenerPacientePorId(idPaciente)
-    setPacienteEditando(respuesta.data)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-const handleEditarChange = (event) => {
-  const { name, value } = event.target
-
-  setPacienteEditando({
-    ...pacienteEditando,
-    [name]: value,
-  })
-}
-
-const guardarCambiosPaciente = async () => {
-  try {
-    await actualizarPaciente(
-      pacienteEditando.idPaciente,
-      pacienteEditando
-    )
-
-    cargarPacientes()
-    setPacienteEditando(null)
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-const desactivarPacienteSeleccionado = async (idPaciente) => {
-  try {
-    await desactivarPaciente(idPaciente)
-    cargarPacientes()
-  } catch (error) {
-    console.error(error)
-  }
-}
-
-
-  useEffect(() => {
-    cargarPacientes()
+  const cargarPacientes = useCallback(async () => {
+    const request = ++listRequest.current
+    setLoading(true); setError('')
+    try {
+      const respuesta = await obtenerPacientes()
+      if (request === listRequest.current) setPacientes(respuesta.data)
+    } catch (error) {
+      console.error(error)
+      if (request === listRequest.current) setError(error.message || 'No se pudieron consultar los pacientes.')
+    } finally {
+      if (request === listRequest.current) setLoading(false)
+    }
   }, [])
 
-  const pacientesFiltrados = pacientes.filter((paciente) => {
+  useEffect(() => {
+    const start = window.setTimeout(cargarPacientes, 0)
+    return () => { window.clearTimeout(start); listRequest.current += 1; actionRequest.current += 1 }
+  }, [cargarPacientes])
+
+  async function abrirPaciente(id, type) {
+    if (actionLock.current) return
+    actionLock.current = true
+    const request = ++actionRequest.current
+    setBusy(true); setActionError('')
+    try {
+      const respuesta = await obtenerPacientePorId(id)
+      if (request !== actionRequest.current) return
+      if (type === 'edit') setMostrarFormulario(false)
+      setModal({ type, patient: respuesta.data })
+    } catch (error) {
+      console.error(error)
+      if (request === actionRequest.current) setActionError(error.message || 'No se pudo consultar el paciente.')
+    } finally {
+      actionLock.current = false
+      if (request === actionRequest.current) setBusy(false)
+    }
+  }
+
+  function completed(message) {
+    setModal(null); setMostrarFormulario(false); setActionError(''); setNotification(message)
+    cargarPacientes()
+  }
+
+  async function confirmarDesactivacion() {
+    if (actionLock.current) return
+    actionLock.current = true; setBusy(true); setActionError('')
+    try {
+      await desactivarPaciente(modal.patient.idPaciente)
+      completed('Paciente desactivado correctamente.')
+    } catch (error) {
+      console.error(error); setActionError(error.message || 'No se pudo desactivar el paciente.')
+    } finally { actionLock.current = false; setBusy(false) }
+  }
+
+  function closeModal() { setModal(null); setActionError('') }
+  const pacientesOrdenados = [...pacientes].sort((a, b) => b.idPaciente - a.idPaciente)
+  const pacientesFiltrados = pacientesOrdenados.filter((paciente) => {
     const textoBusqueda = busqueda.toLowerCase()
-
-    const coincideBusqueda =
-      paciente.nombres.toLowerCase().includes(textoBusqueda) ||
-      paciente.apellidos.toLowerCase().includes(textoBusqueda) ||
-      paciente.documento.includes(textoBusqueda)
-
-    const coincideEstado =
-      filtroEstado === 'Todos' || paciente.estado === filtroEstado
-
-    return coincideBusqueda && coincideEstado
+    const coincideBusqueda = paciente.nombres.toLowerCase().includes(textoBusqueda) ||
+      paciente.apellidos.toLowerCase().includes(textoBusqueda) || paciente.documento.includes(textoBusqueda)
+    return coincideBusqueda && (filtroEstado === 'Todos' || paciente.estado === filtroEstado)
   })
 
-  if (loading) {
-    return <p>Cargando pacientes...</p>
-  }
+  const totalPaginas = Math.max(1, Math.ceil(pacientesFiltrados.length / cantidadPorPagina))
+  const paginaActual = Math.min(pagina, totalPaginas)
+  if (pagina !== paginaActual) setPagina(paginaActual)
+  const pacientesVisibles = pacientesFiltrados.slice((paginaActual - 1) * cantidadPorPagina, paginaActual * cantidadPorPagina)
 
-  if (error) {
-    return <p>{error}</p>
-  }
-
-  return (
-    <section>
-      <h1>Pacientes</h1>
-      <button onClick={() => setMostrarFormulario(true)}>
-        Registrar paciente
-      </button>
-
-      {mostrarFormulario && (
-        <PatientForm
-          onPacienteRegistrado={() => {
-            cargarPacientes()
-            setMostrarFormulario(false)
-          }}
-          onCancelar={() => setMostrarFormulario(false)}
-          onVerPaciente={verPaciente}
-        />
-      )}
-
-      {pacienteDetalle && (
-        <div>
-          <h3>Detalle del paciente</h3>
-
-          <p>
-            Documento: {pacienteDetalle.tipoDocumento}{' '}
-            {pacienteDetalle.documento}
-          </p>
-
-          <p>
-            Nombre: {pacienteDetalle.nombres}{' '}
-            {pacienteDetalle.apellidos}
-          </p>
-
-          <p>Fecha de nacimiento: {pacienteDetalle.fechaNacimiento}</p>
-          <p>Género: {pacienteDetalle.genero}</p>
-          <p>Teléfono: {pacienteDetalle.telefono}</p>
-          <p>Dirección: {pacienteDetalle.direccion}</p>
-          <p>Correo: {pacienteDetalle.email}</p>
-          <p>Estado: {pacienteDetalle.estado}</p>
-        </div>
-      )}
-
-      {pacienteEditando && (
-        <div>
-          <h3>Editar paciente</h3>
-
-          <select
-            name="tipoDocumento"
-            value={pacienteEditando.tipoDocumento}
-            onChange={handleEditarChange}
-          >
-            <option value="CC">CC - Cédula de ciudadanía</option>
-            <option value="TI">TI - Tarjeta de identidad</option>
-            <option value="RC">RC - Registro civil</option>
-            <option value="CE">CE - Cédula de extranjería</option>
-            <option value="PA">PA - Pasaporte</option>
-            <option value="PPT">PPT - Permiso por Protección Temporal</option>
-          </select>
-
-          <input
-            type="text"
-            name="documento"
-            value={pacienteEditando.documento}
-            onChange={handleEditarChange}
-          />
-
-          <input
-            type="text"
-            name="nombres"
-            value={pacienteEditando.nombres}
-            onChange={handleEditarChange}
-          />
-
-          <input
-            type="text"
-            name="apellidos"
-            value={pacienteEditando.apellidos}
-            onChange={handleEditarChange}
-          />
-
-          <input
-            type="date"
-            name="fechaNacimiento"
-            value={pacienteEditando.fechaNacimiento}
-            onChange={handleEditarChange}
-          />
-
-          <select
-            name="genero"
-            value={pacienteEditando.genero}
-            onChange={handleEditarChange}
-          >
-            <option value="Masculino">Masculino</option>
-            <option value="Femenino">Femenino</option>
-          </select>
-
-          <input
-            type="text"
-            name="telefono"
-            value={pacienteEditando.telefono}
-            onChange={handleEditarChange}
-          />
-
-          <input
-            type="text"
-            name="direccion"
-            value={pacienteEditando.direccion}
-            onChange={handleEditarChange}
-          />
-
-          <input
-            type="email"
-            name="email"
-            value={pacienteEditando.email}
-            onChange={handleEditarChange}
-          />
-
-          <select
-            name="estado"
-            value={pacienteEditando.estado}
-            onChange={handleEditarChange}
-          >
-            <option value="Activo">Activo</option>
-            <option value="Inactivo">Inactivo</option>
-          </select>
-
-
-          <button
-          type="button"
-          onClick={guardarCambiosPaciente}
-        >
-          Guardar cambios
-        </button>
-
-
-
-
-
-
-
-        </div>
-      )}
-
-
-
-      <input
-        type="text"
-        placeholder="Buscar paciente..."
-        value={busqueda}
-        onChange={(event) => setBusqueda(event.target.value)}
-      />
-
-      <select
-        value={filtroEstado}
-        onChange={(event) => setFiltroEstado(event.target.value)}
-      >
-        <option value="Todos">Todos</option>
-        <option value="Activo">Activos</option>
-        <option value="Inactivo">Inactivos</option>
-      </select>
-
-      <p>Total de pacientes: {pacientesFiltrados.length}</p>
-
-      {pacientesFiltrados.length === 0 ? (
-        <p>No se encontraron pacientes.</p>
-      ) : (
-
-        
-
-        
-        <PatientTable 
-        pacientes={pacientesFiltrados} 
-        onVerPaciente={verPaciente}
-        onEditarPaciente={editarPaciente}
-        onDesactivarPaciente={desactivarPacienteSeleccionado}
-        />
-      )}
-    </section>
-  )
+  return <section className="patients-page" aria-labelledby="patients-title">
+    <div className="page-heading"><div><h1 id="patients-title">Pacientes</h1><p>Gestiona y consulta la información de tus pacientes.</p></div>
+      <button className="button button--primary" disabled={busy} onClick={() => { setActionError(''); setNotification(''); setMostrarFormulario(true) }}><span aria-hidden="true">＋</span> Registrar paciente</button>
+    </div>
+    <nav className="breadcrumb" aria-label="Ubicación"><span>Pacientes</span>{mostrarFormulario && <><span aria-hidden="true">›</span><span aria-current="page">Registrar paciente</span></>}</nav>
+    <Notification message={notification} type="success" onDismiss={() => setNotification('')} />
+    {!modal && !mostrarFormulario && <Notification message={actionError} onDismiss={() => setActionError('')} />}
+    {busy && !modal && !mostrarFormulario && <p role="status">Consultando paciente…</p>}
+    <div className="patients-card">
+      <div className="patients-toolbar">
+        <label className="search-field"><span className="sr-only">Buscar paciente por nombre, apellido o documento</span>
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+          <input type="search" placeholder="Buscar por nombre, apellido o documento…" value={busqueda} onChange={(event) => { setBusqueda(event.target.value); setPagina(1) }} />
+        </label>
+        <label className="filter-field">Estado<select value={filtroEstado} onChange={(event) => { setFiltroEstado(event.target.value); setPagina(1) }}>
+          <option value="Todos">Todos</option><option value="Activo">Activos</option><option value="Inactivo">Inactivos</option>
+        </select></label>
+      </div>
+      {loading ? <div className="table-message" role="status">Cargando pacientes…</div> : error ? <div className="table-message">
+        <Notification message={error} /><button className="button button--secondary" onClick={cargarPacientes}>Reintentar</button>
+      </div> : pacientesFiltrados.length === 0 ? <div className="table-message" role="status"><h2>No se encontraron pacientes</h2><p>Revisa la búsqueda y el filtro, o registra un paciente.</p></div> :
+        <PatientTable pacientes={pacientesVisibles} busy={busy} onVerPaciente={(id) => abrirPaciente(id, 'details')}
+          onEditarPaciente={(id) => abrirPaciente(id, 'edit')} onDesactivarPaciente={(id) => { setActionError(''); setModal({ type: 'deactivate', patient: pacientes.find((patient) => patient.idPaciente === id) }) }} />}
+      {!loading && !error && <PatientPagination total={pacientesFiltrados.length} page={paginaActual} pageSize={cantidadPorPagina}
+        onPageChange={setPagina} onPageSizeChange={(size) => { setCantidadPorPagina(size); setPagina(1) }} />}
+    </div>
+    {mostrarFormulario && <PatientForm hidden={!!modal} consulting={busy} consultationError={actionError}
+      onPacienteRegistrado={() => { setPagina(1); completed('Paciente registrado correctamente.') }}
+      onCancelar={() => { setMostrarFormulario(false); setActionError('') }} onVerPaciente={(id) => abrirPaciente(id, 'details')} />}
+    {modal?.type === 'details' && <PatientDetails patient={modal.patient} onClose={closeModal} returnToForm={mostrarFormulario}
+      onEdit={() => abrirPaciente(modal.patient.idPaciente, 'edit')} busy={busy} error={actionError} />}
+    {modal?.type === 'edit' && <PatientEditForm patient={modal.patient} onClose={closeModal} onSaved={() => completed('Paciente actualizado correctamente.')} />}
+    {modal?.type === 'deactivate' && <ConfirmDialog title="Desactivar paciente"
+      message={`¿Deseas desactivar a ${modal.patient.nombres} ${modal.patient.apellidos}?`}
+      description="El paciente permanecerá registrado en el sistema, pero su estado cambiará a Inactivo."
+      onCancel={closeModal} onConfirm={confirmarDesactivacion} busy={busy} error={actionError} />}
+  </section>
 }
-
-export default PacientesPage
