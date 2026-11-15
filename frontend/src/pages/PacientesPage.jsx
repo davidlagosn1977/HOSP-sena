@@ -82,9 +82,11 @@ export default function PacientesPage() {
   function closeModal() { setModal(null); setActionError('') }
   const pacientesOrdenados = [...pacientes].sort((a, b) => b.idPaciente - a.idPaciente)
   const pacientesFiltrados = pacientesOrdenados.filter((paciente) => {
-    const textoBusqueda = busqueda.toLowerCase()
-    const coincideBusqueda = paciente.nombres.toLowerCase().includes(textoBusqueda) ||
-      paciente.apellidos.toLowerCase().includes(textoBusqueda) || paciente.documento.includes(textoBusqueda)
+    const normalizar = valor => String(valor ?? '').normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim()
+    const terminos = normalizar(busqueda).split(' ').filter(Boolean)
+    const campos = [`${paciente.nombres} ${paciente.apellidos}`, paciente.documento].map(normalizar)
+    const coincideBusqueda = terminos.every(termino => campos.some(campo => campo.includes(termino)))
     return coincideBusqueda && (filtroEstado === 'Todos' || paciente.estado === filtroEstado)
   })
 
