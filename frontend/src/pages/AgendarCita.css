@@ -1,0 +1,46 @@
+.cita-wizard { display: grid; gap: var(--space-6); }
+.cita-wizard h1:focus { outline: none; }
+.cita-wizard h2 { font-size: 1.22rem; letter-spacing: -.025em; margin-bottom: 16px; }
+.cita-pasos, .cita-panel, .cita-acciones { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-surface); box-shadow: var(--shadow-card); }
+.cita-pasos { display: flex; align-items: center; justify-content: space-around; gap: 12px; list-style: none; padding: 16px; margin: 0; }
+.cita-pasos li { display: flex; gap: 10px; align-items: center; font-size: .9rem; color: var(--muted); }
+.cita-pasos li span { display: grid; place-items: center; width: 28px; height: 28px; flex-shrink: 0; background: var(--surface-soft); border-radius: 50%; }
+.cita-pasos [aria-current] { color: var(--blue); font-weight: 650; }
+.cita-pasos [aria-current] span { background: var(--blue); color: white; }
+.cita-pasos [data-completo="true"] span, .cita-sello { color: #166744; background: #e3f5ed; }
+.cita-columnas { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 18px; }
+.cita-panel { min-width: 0; padding: clamp(16px, 2vw, 28px); }
+.cita-panel > .muted { font-size: .85rem; }
+.cita-panel .cita-empty { padding: 32px 0; color: var(--muted); }
+.cita-segmentos { display: flex; margin: 18px 0 12px; padding: 4px; border-radius: var(--radius-control); background: var(--surface-soft); }
+.cita-segmentos button { flex: 1; padding: 7px; background: transparent; border: 0; color: var(--muted); border-radius: 7px; }
+.cita-segmentos button[aria-pressed="true"] { background: #e5effe; color: #075cbd; font-weight: 600; }
+.cita-opciones, .cita-modalidad { border: 0; padding: 0; }
+.cita-opciones { display: grid; gap: 8px; max-height: 22rem; overflow-y: auto; margin: 0 0 12px; padding: 4px; }
+.cita-opcion { display: flex; gap: 14px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius-control); cursor: pointer; }
+.cita-opcion:has(:checked), .cita-modalidad label:has(:checked) { background: #eff5ff; border-color: var(--blue); }
+.cita-opcion input, .cita-modalidad input { accent-color: var(--blue); }
+.cita-opcion strong { white-space: nowrap; font-variant-numeric: tabular-nums; font-size: .9rem; }
+.cita-opcion small { display: block; color: var(--muted); }
+.cita-modalidad { display: flex; gap: 12px; margin: 0 0 20px; }
+.cita-modalidad legend { font-size: .85rem; font-weight: 600; margin-bottom: 6px; }
+.cita-modalidad label { border: 1px solid var(--control-line); border-radius: var(--radius-control); padding: 10px 16px; cursor: pointer; }
+.cita-panel textarea { font: inherit; color: var(--ink); font-weight: 400; padding: 12px; border: 1px solid var(--control-line); border-radius: var(--radius-control); resize: vertical; }
+.cita-datos { margin: 0; }
+.cita-datos > div { display: grid; grid-template-columns: minmax(90px, 2fr) minmax(0, 3fr); gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.cita-datos > div:last-child { border-bottom: 0; }
+.cita-datos dt { color: var(--muted); }
+.cita-datos dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; white-space: pre-wrap; }
+.cita-resumen { width: min(100%, 780px); margin: auto; }
+.cita-resumen h2 { text-align: center; }
+.cita-sello { width: 48px; height: 48px; display: grid; place-items: center; border-radius: 50%; margin: 0 auto 12px; }
+.cita-acciones { display: flex; justify-content: space-between; gap: 12px; padding: 16px 20px; }
+.cita-wizard > a { justify-self: start; text-decoration: none; }
+@media (max-width: 900px) {
+  .cita-columnas { grid-template-columns: 1fr; }
+}
+@media (max-width: 600px) {
+  .cita-pasos li { flex-direction: column; text-align: center; gap: 4px; font-size: .75rem; }
+  .cita-opcion { flex-wrap: wrap; gap: 8px; }
+  .cita-acciones { padding: 12px; }
+}

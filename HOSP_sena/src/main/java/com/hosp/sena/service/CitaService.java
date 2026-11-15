@@ -2,6 +2,7 @@ package com.hosp.sena.service;
 
 import com.hosp.sena.config.DatabaseConnection;
 import com.hosp.sena.dao.CitaDAO;
+import com.hosp.sena.dto.AgendaDisponibleDTO;
 import com.hosp.sena.exception.ConflictoException;
 import com.hosp.sena.exception.RecursoNoEncontradoException;
 import com.hosp.sena.exception.ValidacionException;
@@ -167,6 +168,38 @@ public class CitaService {
                 }
             }
             return horarios;
+        }
+    }
+
+    public List<AgendaDisponibleDTO> agendaDisponible(int idPaciente, int idEspecialidad,
+            LocalDate fecha, int duracion, Integer idCitaExcluir) throws SQLException {
+        validarId(idPaciente);
+        validarId(idEspecialidad);
+        if (fecha == null) throw new ValidacionException("La fecha es obligatoria");
+        LocalDateTime apertura = fecha.atTime(APERTURA);
+        validarHorario(apertura, duracion);
+        int excluir = validarExclusion(idCitaExcluir);
+
+        try (Connection conexion = DatabaseConnection.getConnection()) {
+            validarActivo(citaDAO.estadoPaciente(conexion, idPaciente, false), "Paciente");
+            validarActivo(citaDAO.estadoEspecialidad(conexion, idEspecialidad, false), "Especialidad");
+            LocalDateTime ahora = LocalDateTime.now(ZONA_COLOMBIA);
+            LocalDateTime ultimoInicio = fecha.atTime(CIERRE).minusMinutes(duracion);
+            if (!ultimoInicio.isAfter(ahora)) return List.of();
+
+            List<Medico> medicos = citaDAO.medicosActivos(conexion, idEspecialidad);
+            List<AgendaDisponibleDTO> agenda = new ArrayList<>();
+            for (LocalDateTime inicio = apertura; !inicio.isAfter(ultimoInicio); inicio = inicio.plusMinutes(30)) {
+                if (!inicio.isAfter(ahora)) continue;
+                LocalDateTime fin = inicio.plusMinutes(duracion);
+                for (Medico medico : medicos) {
+                    if (!citaDAO.existeSolapamiento(conexion, medico.idMedico(), idPaciente, inicio, duracion, excluir)) {
+                        agenda.add(new AgendaDisponibleDTO(medico.idMedico(), medico.nombres(),
+                                medico.apellidos(), medico.idEspecialidad(), inicio, fin));
+                    }
+                }
+            }
+            return agenda;
         }
     }
 

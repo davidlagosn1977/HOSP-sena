@@ -1,6 +1,7 @@
 package com.hosp.sena.controller;
 
 import com.hosp.sena.dto.ApiResponse;
+import com.hosp.sena.dto.AgendaDisponibleDTO;
 import com.hosp.sena.dto.CitaSolicitudDTO;
 import com.hosp.sena.dto.MedicoRespuestaDTO;
 import com.hosp.sena.model.Cita;
@@ -70,6 +71,17 @@ public class CitaController {
             @RequestParam(value = "idCitaExcluir", required = false) Integer idCitaExcluir) throws SQLException {
         return new ApiResponse<>(true, "Horarios disponibles consultados correctamente",
                 servicio.horariosDisponibles(idMedico, idPaciente, fecha, duracionMinutos, idCitaExcluir));
+    }
+
+    @GetMapping("/disponibilidad/agenda")
+    public ApiResponse<List<AgendaDisponibleDTO>> agendaDisponible(
+            @RequestParam("idPaciente") int idPaciente,
+            @RequestParam("idEspecialidad") int idEspecialidad,
+            @RequestParam("fecha") @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+            @RequestParam("duracionMinutos") int duracionMinutos,
+            @RequestParam(value = "idCitaExcluir", required = false) Integer idCitaExcluir) throws SQLException {
+        return new ApiResponse<>(true, "Agenda disponible consultada correctamente",
+                servicio.agendaDisponible(idPaciente, idEspecialidad, fecha, duracionMinutos, idCitaExcluir));
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class,

@@ -1,0 +1,38 @@
+.citas-page { display:grid; gap:20px }
+.citas-page .page-heading a { text-decoration:none }
+.citas-vistas { width:min(100%,520px); margin:0; border:1px solid var(--line) }
+.citas-panel { min-width:0; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-surface); box-shadow:var(--shadow-card) }
+.citas-panel h2 { font-size:1.3rem; letter-spacing:-.025em }
+.citas-filtros, .citas-operaciones, .cal-toolbar, .cal-toolbar > div, .cal-leyenda { display:flex; flex-wrap:wrap; align-items:center; gap:10px }
+.citas-filtros { margin:16px 0; align-items:end }
+.citas-filtros .field, .citas-operaciones .field { margin:0; flex:1 1 120px; min-width:0 }
+.citas-filtros .citas-busqueda { flex-grow:2 }
+.citas-operaciones { align-items:end; margin-top:22px }
+.citas-badge, .cal-evento { --tono:#0758b6; --fondo:#e9f2ff; color:var(--tono); background:var(--fondo) }
+[data-estado="Confirmada"] { --tono:#12603e; --fondo:#e3f6eb }
+[data-estado="Atendida"] { --tono:#6539a4; --fondo:#f2ebfb }
+[data-estado="Cancelada"] { --tono:#a52a41; --fondo:#fcecf0 }
+[data-estado="No asistió"] { --tono:#495566; --fondo:#edf0f3 }
+.citas-badge { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:8px; white-space:nowrap; font-size:.8rem; font-weight:600 }
+.citas-badge::before { content:''; border-radius:50%; background:currentColor; width:6px; height:6px }
+.cal-toolbar { justify-content:space-between; margin:12px 0 }
+.cal-toolbar .cita-segmentos { margin:0; gap:2px }
+.cal-scroll { overflow:auto; max-height:65vh; border:1px solid var(--line); border-radius:10px; margin:12px 0 }
+.cal-tiempo { display:grid; grid-template-columns:54px repeat(var(--dias),minmax(0,1fr)); padding-bottom:15px }
+.cal-semana,.cal-mes { min-width:760px }
+.cal-cabecera { position:sticky; top:0; z-index:1; padding:9px 3px; text-align:center; font-size:.8rem; background:#f4f7fb; border-bottom:1px solid var(--line) }
+.cal-cabecera[data-hoy="true"] { color:var(--blue);background:#eaf2ff }
+.cal-horas,.cal-dia { height:1224px; position:relative }
+.cal-horas small { position:absolute; left:5px; color:var(--muted); font-variant-numeric:tabular-nums }
+.cal-dia { border-left:1px solid var(--line); background:repeating-linear-gradient(to bottom,var(--line) 0 1px,transparent 1px 72px) }
+.cal-evento { text-align:left; border:1px solid white; border-left:3px solid var(--tono); border-radius:6px; font-size:.77rem!important; padding:2px 4px; overflow:hidden; line-height:1.2 }
+.cal-dia .cal-evento { position:absolute }
+.cal-evento small { display:block }
+.cal-evento:focus-visible { z-index:2 }
+.cal-mes { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)) }
+.cal-mes > strong { text-align:center; background:var(--surface-soft); padding:8px }
+.cal-celda { min-height:100px; padding:4px; border:1px solid var(--line) }
+.cal-celda[data-externo="true"] { background:var(--surface-soft) }
+.cal-celda .cal-evento { display:block; width:100%; margin-top:3px }
+.cal-numero { border:none; background:transparent; color:var(--ink); padding:5px 8px }
+.cal-leyenda { margin-top:14px }
