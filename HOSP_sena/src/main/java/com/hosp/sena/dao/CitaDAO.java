@@ -21,16 +21,22 @@ public class CitaDAO {
         "SELECT * FROM citas";
 
     public List<Cita> listar() throws SQLException {
+        return listar(null);
+    }
+
+    public List<Cita> listar(Integer idMedico) throws SQLException {
 
         List<Cita> citas = new ArrayList<>();
+        String sql = CONSULTA + (idMedico == null ? "" : " WHERE id_medico = ?");
 
         try (Connection conexion = DatabaseConnection.getConnection();
-             PreparedStatement consulta =
-                 conexion.prepareStatement(CONSULTA);
-             ResultSet filas = consulta.executeQuery()) {
+             PreparedStatement consulta = conexion.prepareStatement(sql)) {
 
-            while (filas.next()) {
-                citas.add(leer(filas));
+            if (idMedico != null) consulta.setInt(1, idMedico);
+            try (ResultSet filas = consulta.executeQuery()) {
+                while (filas.next()) {
+                    citas.add(leer(filas));
+                }
             }
         }
 
@@ -119,6 +125,16 @@ public class CitaDAO {
         }
     }
 
+
+    // El servicio llamador administra la transacción junto con el registro clínico.
+    public boolean marcarAtendida(Connection conexion, int idCita) throws SQLException {
+        String sql = "UPDATE citas SET estado = 'Atendida' "
+                + "WHERE id_cita = ? AND estado IN ('Programada', 'Confirmada')";
+        try (PreparedStatement consulta = conexion.prepareStatement(sql)) {
+            consulta.setInt(1, idCita);
+            return consulta.executeUpdate() == 1;
+        }
+    }
 
     public boolean actualizar(Cita cita) throws SQLException {
         try (Connection conexion = DatabaseConnection.getConnection()) {

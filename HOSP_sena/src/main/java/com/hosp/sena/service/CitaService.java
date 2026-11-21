@@ -44,6 +44,12 @@ public class CitaService {
         return citaDAO.listar();
     }
 
+    public List<Cita> listar(Integer idMedico) throws SQLException {
+        if (idMedico == null) return listar();
+        validarId(idMedico);
+        return citaDAO.listar(idMedico);
+    }
+
     public Cita buscarPorId(int id) throws SQLException {
         validarId(id);
         return exigirCita(citaDAO.buscarPorId(id));
@@ -79,6 +85,9 @@ public class CitaService {
         validar(cita, idEspecialidad);
         if (cita.getIdCita() == null) throw new ValidacionException("El ID de la cita es obligatorio");
         validarId(cita.getIdCita());
+        if ("Atendida".equals(cita.getEstado())) {
+            throw new ConflictoException("El estado Atendida solo puede establecerse mediante el registro clínico");
+        }
         try (Connection conexion = DatabaseConnection.getConnection()) {
             conexion.setTransactionIsolation(Connection.TRANSACTION_READ_COMMITTED);
             conexion.setAutoCommit(false);
