@@ -36,3 +36,18 @@
 .cal-celda .cal-evento { display:block; width:100%; margin-top:3px }
 .cal-numero { border:none; background:transparent; color:var(--ink); padding:5px 8px }
 .cal-leyenda { margin-top:14px }
+
+.atenciones > header, .atenciones-filtro { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px }
+.atenciones > header p, .atenciones-filtro p, .atenciones-lista small, .atencion-registro small { color:var(--muted); font-size:.875rem }
+.atenciones > header p { max-width:42ch; margin:4px 0 }
+.atenciones-filtro { margin:20px 0; padding-block:14px; border-block:1px solid var(--line) }
+.atenciones-filtro .field { margin:0; width:min(100%,310px) }
+.atenciones-lista { list-style:none; margin:0; padding:0; display:grid; gap:10px }
+.atenciones-lista li { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr)); align-items:center; gap:14px;
+  padding:16px; border:1px solid var(--line); border-radius:var(--radius-control); overflow-wrap:anywhere }
+.atenciones-lista li[aria-current="true"] { border-color:var(--blue); background:var(--surface-soft); box-shadow:inset 3px 0 var(--blue) }
+.atenciones-lista h3 { font-size:1rem; margin:0 }
+.atenciones-lista small, .atencion-registro small { display:block; margin-top:4px }
+.atencion-acciones { display:grid; justify-items:start; gap:5px }
+.atencion-detalles { background:transparent; border:0; color:var(--blue); padding:5px 2px; font:inherit; cursor:pointer }
+.atencion-detalles:hover { text-decoration:underline }

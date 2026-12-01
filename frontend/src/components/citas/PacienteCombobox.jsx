@@ -6,7 +6,7 @@ const normalizar = valor => String(valor ?? '').normalize('NFD')
 const nombreCompleto = paciente => `${paciente.nombres} ${paciente.apellidos}`
 const etiqueta = paciente => `${nombreCompleto(paciente)} · ${paciente.tipoDocumento} ${paciente.documento}`
 
-export default function PacienteCombobox({ pacientes, value, onChange }) {
+export default function PacienteCombobox({ pacientes, value, onChange, etiquetaCampo = 'Paciente', vacio = 'Sin pacientes activos' }) {
   const id = useId()
   const lista = useRef(null)
   const [consulta, setConsulta] = useState(null)
@@ -65,9 +65,9 @@ export default function PacienteCombobox({ pacientes, value, onChange }) {
       setIndice(-1)
     }
   }}>
-    <label htmlFor={id}>Paciente</label>
+    <label htmlFor={id}>{etiquetaCampo}</label>
     <input id={id} type="text" role="combobox" required autoComplete="off" spellCheck={false}
-      value={texto} placeholder={pacientes.length ? 'Buscar paciente…' : 'Sin pacientes activos'}
+      value={texto} placeholder={pacientes.length ? 'Buscar paciente…' : vacio}
       aria-autocomplete="list" aria-expanded={abierto} aria-controls={abierto ? `${id}-lista` : undefined}
       aria-activedescendant={activo ? `${id}-paciente-${activo.idPaciente}` : undefined}
       aria-describedby={`${id}-ayuda`} onFocus={abrir} onClick={abrir} onKeyDown={teclado}
@@ -90,7 +90,7 @@ export default function PacienteCombobox({ pacientes, value, onChange }) {
           <small>{paciente.tipoDocumento} {paciente.documento}</small>
         </li>)}
       </ul>
-      {!resultados.length && <p>{pacientes.length ? 'No se encontraron pacientes.' : 'Sin pacientes activos.'}</p>}
+      {!resultados.length && <p>{pacientes.length ? 'No se encontraron pacientes.' : vacio}</p>}
     </div>}
     <span role="status" className="sr-only">{abierto && (resultados.length
       ? `${resultados.length} ${resultados.length === 1 ? 'paciente encontrado' : 'pacientes encontrados'}.`

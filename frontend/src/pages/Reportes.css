@@ -1,0 +1,77 @@
+.reportes-page, .reportes-resumen {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.reportes-page h2 { font-size: 1.25rem; }
+.reportes-panel h3 { margin: 0; font-size: 1rem; }
+.reportes-panel > .muted { margin-top: var(--space-3); }
+
+.reportes-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-4);
+}
+
+.reportes-panel {
+  min-width: 0;
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+
+.reportes-conteos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+}
+
+.reportes-conteos div {
+  padding: var(--space-3);
+  border-radius: var(--radius-control);
+  background: var(--surface-soft);
+}
+
+.reportes-conteos dt { color: var(--muted); font-size: .85rem; }
+.reportes-conteos dd { margin: 0; font-size: 1.4rem; font-weight: 600; }
+
+.reportes-especialidades {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.reportes-especialidades li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  background: var(--surface-soft);
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+
+.reportes-cabecera, .reportes-error { padding: var(--space-6); }
+.reportes-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  align-items: end;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+
+.reportes-filtros .field { margin: 0; }
+.reportes-filtros .button { justify-self: start; }
+.reportes-reintentar { margin-top: var(--space-4); }
+.reportes-cabecera + .reportes-periodo { border-top: 1px solid var(--line); }
+.hosp-ui .reportes-periodo { padding: var(--space-3) var(--space-6); }
+
+.hosp-ui .reportes-tabla { min-width: 0; }
+.reportes-tabla tbody th { background: var(--surface); color: var(--ink); }
+.reportes-tabla tfoot td { background: var(--surface-soft); font-weight: 600; }
+.hosp-ui .reportes-tabla tr > :last-child { text-align: right; font-variant-numeric: tabular-nums; }

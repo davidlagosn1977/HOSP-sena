@@ -1,6 +1,12 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+
+import { leerReloj, suscribirReloj } from '../../services/relojAgenda.js'
+
+const PanelDesarrollador = import.meta.env.DEV ? lazy(() => import('./PanelDesarrollador.jsx')) : null
+const formato = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', dateStyle: 'short', timeStyle: 'short' })
 
 export default function Header() {
+  const { referencia, error } = useSyncExternalStore(suscribirReloj, leerReloj)
   const [open, setOpen] = useState(false)
   const account = useRef(null)
   const toggle = useRef(null)
@@ -31,6 +37,8 @@ export default function Header() {
       <input type="search" placeholder="Buscar pacientes, médicos o citas…" disabled />
     </label>
     <div className="header-actions">
+      {referencia?.simulado && <strong role="status" className="citas-badge" data-estado="Programada">Hora simulada · {formato.format(referencia.instante)}</strong>}
+      {PanelDesarrollador && referencia?.habilitado && !error && <Suspense fallback={null}><PanelDesarrollador referencia={referencia} /></Suspense>}
       <button className="icon-button" disabled aria-label="Notificaciones (próximamente)" title="Notificaciones disponibles próximamente">
         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
       </button>

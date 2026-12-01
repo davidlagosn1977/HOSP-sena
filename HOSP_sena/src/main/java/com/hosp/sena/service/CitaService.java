@@ -19,7 +19,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
 import org.springframework.stereotype.Service;
-import java.time.ZoneId;
+
 
 
 
@@ -28,15 +28,14 @@ public class CitaService {
     // DATETIME y el contrato JSON representan hora local de America/Bogota, sin offset.
     private static final LocalTime APERTURA = LocalTime.of(5, 0);
     private static final LocalTime CIERRE = LocalTime.of(22, 0);
-    // Zona horaria oficial para las citas
-    private static final ZoneId ZONA_COLOMBIA =
-            ZoneId.of("America/Bogota");
+    private final RelojAgenda reloj;
     private static final Set<Integer> DURACIONES = Set.of(30, 60, 90, 120);
     private static final Set<String> FINALES = Set.of("Atendida", "Cancelada", "No asistió");
     private static final Set<String> ESTADOS = Set.of("Programada", "Confirmada", "Atendida", "Cancelada", "No asistió");
     private final CitaDAO citaDAO;
 
-    public CitaService(CitaDAO citaDAO) {
+    public CitaService(CitaDAO citaDAO, RelojAgenda reloj) {
+        this.reloj = reloj;
         this.citaDAO = citaDAO;
     }
 
@@ -192,7 +191,7 @@ public class CitaService {
         try (Connection conexion = DatabaseConnection.getConnection()) {
             validarActivo(citaDAO.estadoPaciente(conexion, idPaciente, false), "Paciente");
             validarActivo(citaDAO.estadoEspecialidad(conexion, idEspecialidad, false), "Especialidad");
-            LocalDateTime ahora = LocalDateTime.now(ZONA_COLOMBIA);
+            LocalDateTime ahora = reloj.ahora();
             LocalDateTime ultimoInicio = fecha.atTime(CIERRE).minusMinutes(duracion);
             if (!ultimoInicio.isAfter(ahora)) return List.of();
 
@@ -250,7 +249,7 @@ public class CitaService {
     }
     
     private void validarFechaFutura(LocalDateTime fechaHora) {
-        if (!fechaHora.isAfter(LocalDateTime.now(ZONA_COLOMBIA))) {
+        if (!fechaHora.isAfter(reloj.ahora())) {
             throw new ValidacionException(
                 "La fecha y hora de la cita deben ser futuras"
             );

@@ -15,20 +15,20 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.SQLIntegrityConstraintViolationException;
 import java.time.LocalDateTime;
-import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Service;
 
 @Service
 public class HistoriaClinicaService {
-    private static final ZoneId ZONA_COLOMBIA = ZoneId.of("America/Bogota");
+    private final RelojAgenda reloj;
     private final HistoriaClinicaDAO historiaDAO;
     private final HistoriaClinicaVersionDAO versionDAO;
     private final CitaDAO citaDAO;
 
     public HistoriaClinicaService(HistoriaClinicaDAO historiaDAO,
-            HistoriaClinicaVersionDAO versionDAO, CitaDAO citaDAO) {
+            HistoriaClinicaVersionDAO versionDAO, CitaDAO citaDAO, RelojAgenda reloj) {
+        this.reloj = reloj;
         this.historiaDAO = historiaDAO;
         this.versionDAO = versionDAO;
         this.citaDAO = citaDAO;
@@ -46,10 +46,8 @@ public class HistoriaClinicaService {
                 if (!"Programada".equals(cita.getEstado()) && !"Confirmada".equals(cita.getEstado())) {
                     throw new ConflictoException("Solo se puede registrar atención para una cita Programada o Confirmada");
                 }
+                validarPlazoRegistro(cita.getFechaHora(), reloj.ahora());
                 LocalDateTime ahora = ahora();
-                if (cita.getFechaHora().isAfter(ahora)) {
-                    throw new ConflictoException("La cita aún no ha alcanzado su fecha y hora de inicio");
-                }
                 if (historiaDAO.existePorCita(conexion, idCita)) {
                     throw new ConflictoException("La cita ya tiene una historia clínica registrada");
                 }
@@ -184,9 +182,18 @@ public class HistoriaClinicaService {
         }
     }
 
+    private static void validarPlazoRegistro(LocalDateTime inicio, LocalDateTime instanteRegistro) {
+        if (instanteRegistro.isBefore(inicio)) {
+            throw new ConflictoException("La cita aún no ha alcanzado su fecha y hora de inicio");
+        }
+        if (instanteRegistro.isAfter(inicio.plusHours(24))) {
+            throw new ConflictoException("Han transcurrido más de 24 horas desde el inicio de la cita");
+        }
+    }
+
     private static LocalDateTime ahora() {
         // DATETIME sin fracciones representa la hora local de Colombia.
-        return LocalDateTime.now(ZONA_COLOMBIA).withNano(0);
+        return LocalDateTime.now(RelojAgenda.ZONA).withNano(0);
     }
 
     private static void deshacer(Connection conexion, Exception error) {

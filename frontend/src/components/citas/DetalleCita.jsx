@@ -1,21 +1,24 @@
 import { useRef, useState } from 'react'
 import Modal from '../common/Modal.jsx'
 import Notification from '../common/Notification.jsx'
+import AccionDetalleAtencion from './RegistroAtencion.jsx'
 import AgendaDisponible from './AgendaDisponible.jsx'
 import { actualizarCita, obtenerCita } from '../../services/citaService.js'
-import { estados, fechaTexto, hoyColombia, intervalo, modalidades } from './agenda.js'
+import { hoyAgenda } from './atencion.js'
+import { usePeriodoAgenda } from './useAtenciones.js'
+import { estados, fechaTexto, intervalo, modalidades } from './agenda.js'
 
 function Boton({ children, onClick, disabled, clase = 'secondary' }) {
   return <button className={'button button--' + clase} disabled={disabled} onClick={onClick}>{children}</button>
 }
 
-export default function DetalleCita({ cita, especialidades, cerrar, guardada, recargar }) {
+export default function DetalleCita({ cita, especialidades, cerrar, guardada, recargar, irAtenciones }) {
   const [modo, setModo] = useState('ver')
   const [estado, setEstado] = useState(cita.estado)
   const [edicion, setEdicion] = useState({ motivo: cita.motivo || '', observaciones: cita.observaciones || '', tipoCita: cita.tipoCita })
   const [criterios, setCriterios] = useState(() => ({
     idPaciente: cita.idPaciente, idEspecialidad: cita.idEspecialidad || '', idCitaExcluir: cita.idCita,
-    fecha: [cita.fechaHora.slice(0, 10), hoyColombia()].sort()[1], duracionMinutos: cita.duracionMinutos,
+    fecha: [cita.fechaHora.slice(0, 10), hoyAgenda()].sort()[1], duracionMinutos: cita.duracionMinutos,
   }))
   const [seleccion, elegir] = useState(null)
   const [revision, setRevision] = useState(0)
@@ -23,10 +26,17 @@ export default function DetalleCita({ cita, especialidades, cerrar, guardada, re
   const [busy, setBusy] = useState(false)
   const [obsoleta, setObsoleta] = useState(false)
   const lock = useRef(false)
+  const periodo = usePeriodoAgenda()
+  const [periodoAnterior, setPeriodoAnterior] = useState(periodo)
+  if (periodo !== periodoAnterior) {
+    setPeriodoAnterior(periodo)
+    elegir(null)
+    setCriterios({ ...criterios, fecha: [cita.fechaHora.slice(0, 10), hoyAgenda()].sort()[1] })
+  }
   const editable = ['Programada', 'Confirmada'].includes(cita.estado)
-  const pendientes = estados.filter(e => e !== cita.estado && e !== 'Programada')
-  const final = ['Atendida', 'Cancelada', 'No asistió'].includes(estado)
-  const fechaValida = criterios.fecha >= hoyColombia()
+  const pendientes = estados.filter(e => e !== cita.estado && e !== 'Programada' && e !== 'Atendida')
+  const final = ['Cancelada', 'No asistió'].includes(estado)
+  const fechaValida = criterios.fecha >= hoyAgenda()
   const esp = especialidades.find(e => e.idEspecialidad === Number(criterios.idEspecialidad))
   const filas = [
     ['Paciente', cita.paciente], ['Documento del paciente', cita.docPaciente], ['Médico', cita.medico],
@@ -72,6 +82,7 @@ export default function DetalleCita({ cita, especialidades, cerrar, guardada, re
     {obsoleta && <Boton onClick={recargar}>Recargar detalles</Boton>}
     {modo === 'ver' && <>
       <dl className="cita-datos">{filas.map(([k,v]) => <div key={k}><dt>{k}</dt><dd>{v || 'Sin registrar'}</dd></div>)}</dl>
+      {editable && irAtenciones && <AccionDetalleAtencion cita={cita} irAtenciones={irAtenciones} />}
       {editable && <div className="citas-operaciones">
         <Boton disabled={busy || !cita.idEspecialidad} onClick={() => cambiarModo('editar')}>Editar</Boton>
         <Boton disabled={busy} onClick={() => cambiarModo('reprogramar')}>Reprogramar</Boton>
@@ -93,11 +104,11 @@ export default function DetalleCita({ cita, especialidades, cerrar, guardada, re
       <div className="citas-filtros">
         <label className="field">Especialidad<select value={esp ? criterios.idEspecialidad : ''} onChange={e => criterio('idEspecialidad', e.target.value)}>
           <option value="">Selecciona una especialidad</option>{especialidades.map(e => <option key={e.idEspecialidad} value={e.idEspecialidad}>{e.nombre}</option>)}</select></label>
-        <label className="field">Nueva fecha<input type="date" min={hoyColombia()} value={criterios.fecha} onChange={e => criterio('fecha', e.target.value)} /></label>
+        <label className="field">Nueva fecha<input type="date" min={hoyAgenda()} value={criterios.fecha} onChange={e => criterio('fecha', e.target.value)} /></label>
         <label className="field">Duración<select value={criterios.duracionMinutos} onChange={e => criterio('duracionMinutos', e.target.value)}>
           {[30,60,90,120].map(n => <option key={n} value={n}>{n} minutos</option>)}</select></label>
       </div>
-      {fechaValida && esp && <AgendaDisponible key={JSON.stringify([criterios, revision])} criterios={criterios}
+      {fechaValida && esp && <AgendaDisponible key={JSON.stringify([criterios, revision, periodo])} criterios={criterios}
         especialidad={esp.nombre} seleccion={seleccion} elegir={elegir} reintentar={refrescarAgenda} />}
     </fieldset>}
   </Modal>

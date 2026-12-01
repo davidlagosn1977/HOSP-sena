@@ -1,0 +1,29 @@
+.inicio-page { display: grid; gap: 24px; }
+.inicio-paneles {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.inicio-panel {
+  background: var(--surface, #fff);
+  border: 1px solid var(--border, #e1e7ef);
+  border-radius: 20px;
+  padding: 24px;
+}
+.inicio-panel h2, .inicio-panel h3 { margin: 0; }
+.inicio-estados, .inicio-citas { padding: 0; list-style: none; }
+.inicio-estados { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; }
+.inicio-estados li { background: #f1f5fa; border-radius: 8px; padding: 6px 10px; }
+.inicio-citas li {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border, #e1e7ef);
+  overflow-wrap: anywhere;
+}
+.inicio-citas small { display: block; margin-top: 4px; }
+@media (max-width: 900px) {
+  .inicio-paneles { grid-template-columns: minmax(0, 1fr); }
+}

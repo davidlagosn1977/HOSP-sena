@@ -1,12 +1,17 @@
 import { useState } from 'react'
-import { distribuir, estados, fechaTexto, hora, hoyColombia, inicioMes, intervalo, lunes, minutosInicio, sumarDias } from './agenda.js'
+import { hoyAgenda } from './atencion.js'
+import { usePeriodoAgenda } from './useAtenciones.js'
+import { distribuir, estados, fechaTexto, hora, inicioMes, intervalo, lunes, minutosInicio, sumarDias } from './agenda.js'
 
 const horas = Array.from({ length: 18 }, (_, i) => i + 5)
 const diasSemana = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
 
 export default function CalendarioCitas({ citas, abrir, filtros }) {
   const [vista, setVista] = useState('Semana')
-  const [fecha, setFecha] = useState(hoyColombia)
+  const periodo = usePeriodoAgenda()
+  const [seleccion, seleccionar] = useState(null)
+  const fecha = seleccion?.periodo === periodo ? seleccion.fecha : hoyAgenda()
+  const setFecha = fecha => seleccionar({ periodo, fecha })
   const mes = vista === 'Mes'
   const inicio = mes ? lunes(inicioMes(fecha)) : vista === 'Semana' ? lunes(fecha) : fecha
   const dias = []
@@ -30,7 +35,7 @@ export default function CalendarioCitas({ citas, abrir, filtros }) {
     <div className="cal-toolbar">
       <div><button className="icon-button" aria-label="Periodo anterior" onClick={() => avanzar(-1)}>‹</button>
         <button className="icon-button" aria-label="Periodo siguiente" onClick={() => avanzar(1)}>›</button>
-        <button className="button button--secondary" onClick={() => setFecha(hoyColombia())}>Hoy</button></div>
+        <button className="button button--secondary" onClick={() => setFecha(hoyAgenda())}>Hoy</button></div>
       <strong aria-live="polite">{mes ? fechaTexto(fecha, { month: 'long', year: 'numeric' }) : fechaTexto(inicio) + (fin === inicio ? '' : ' – ' + fechaTexto(fin))}</strong>
       <div className="cita-segmentos" aria-label="Vista de calendario" role="group">{['Día', 'Semana', 'Mes'].map(v =>
         <button key={v} aria-pressed={vista === v} onClick={() => setVista(v)}>{v}</button>)}</div>
@@ -43,7 +48,7 @@ export default function CalendarioCitas({ citas, abrir, filtros }) {
           <button className="cal-numero" aria-label={'Ver día ' + fechaTexto(dia)} onClick={() => { setFecha(dia); setVista('Día') }}>{Number(dia.slice(-2))}</button>
           {[...porDia.get(dia)].sort((a,b) => a.fechaHora.localeCompare(b.fechaHora)).map(c => evento(c))}
         </section>)}</div> : <div className={'cal-tiempo ' + (vista === 'Semana' ? 'cal-semana' : '')} style={{ '--dias': dias.length }}>
-        <strong className="cal-cabecera">Hora</strong>{dias.map(d => <strong className="cal-cabecera" data-hoy={d === hoyColombia()} key={d}>
+        <strong className="cal-cabecera">Hora</strong>{dias.map(d => <strong className="cal-cabecera" data-hoy={d === hoyAgenda()} key={d}>
           {fechaTexto(d, { weekday: 'short', day: 'numeric', month: 'short' })}</strong>)}
         <div className="cal-horas">{horas.map(h => <small key={h} style={{ top: (h - 5) / 17 * 100 + '%' }}>{hora(h * 60)}</small>)}</div>
         {dias.map(dia => <div className="cal-dia" key={dia}>{distribuir(porDia.get(dia)).map(({ cita, columna, columnas }) =>

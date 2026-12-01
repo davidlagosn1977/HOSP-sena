@@ -1,0 +1,9 @@
+.registro-volver { justify-self:start; color:var(--blue); text-decoration:none }
+.registro-volver:hover { text-decoration:underline }
+.registro-clinico .cita-columnas { align-items:start }
+.registro-form { display:grid; gap:16px }
+.registro-form h2, .registro-form p, .registro-form .field { margin:0 }
+.registro-form > p { color:var(--muted) }
+.registro-form textarea { width:100%; min-height:8rem; line-height:1.5 }
+.registro-acciones { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:10px }
+.registro-acciones a { text-decoration:none }
