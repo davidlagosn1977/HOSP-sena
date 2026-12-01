@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, Suspense, useContext, useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 
+import { SesionContext } from './SesionContext.js'
 import { leerReloj, suscribirReloj } from '../../services/relojAgenda.js'
 
 const PanelDesarrollador = import.meta.env.DEV ? lazy(() => import('./PanelDesarrollador.jsx')) : null
@@ -7,7 +8,10 @@ const formato = new Intl.DateTimeFormat('es-CO', { timeZone: 'America/Bogota', d
 
 export default function Header() {
   const { referencia, error } = useSyncExternalStore(suscribirReloj, leerReloj)
+  const { sesion, salir } = useContext(SesionContext)
   const [open, setOpen] = useState(false)
+  const [cerrando, setCerrando] = useState(false)
+  const [errorSesion, setErrorSesion] = useState('')
   const account = useRef(null)
   const toggle = useRef(null)
   const panelId = useId()
@@ -30,6 +34,18 @@ export default function Header() {
     }
   }, [open])
 
+  async function cerrar() {
+    setCerrando(true)
+    setErrorSesion('')
+    try {
+      await salir()
+    } catch (fallo) {
+      setErrorSesion(fallo.message)
+    } finally {
+      setCerrando(false)
+    }
+  }
+
   return <header className="app-header">
     <label className="search-field global-search" title="Búsqueda global disponible próximamente">
       <span className="sr-only">Búsqueda global (próximamente)</span>
@@ -44,14 +60,15 @@ export default function Header() {
       </button>
       <div className="account" ref={account}>
         <button className="account-toggle" ref={toggle} aria-expanded={open} aria-controls={panelId} onClick={() => setOpen(!open)}>
-          <span className="account-avatar" aria-hidden="true">US</span>
-          <span className="account-identity"><strong>Usuario</strong><span>Rol por conectar</span></span>
+          <span className="account-avatar" aria-hidden="true">GE</span>
+          <span className="account-identity"><strong>{sesion.usuario}</strong><span>Gerente</span></span>
           <span aria-hidden="true">⌄</span><span className="sr-only">Opciones de usuario</span>
         </button>
         {open && <div className="account-panel" id={panelId}>
-          <p className="account-note">Cuenta pendiente de conexión</p>
-          <button type="button" disabled>Configuración <small>Próximamente</small></button>
-          <button type="button" className="account-signout" disabled>Cerrar sesión <small>Próximamente</small></button>
+          {errorSesion && <p className="account-note" role="alert">{errorSesion}</p>}
+          <button type="button" className="account-signout" disabled={cerrando} onClick={cerrar}>
+            {cerrando ? 'Cerrando sesión…' : 'Cerrar sesión'}
+          </button>
         </div>}
       </div>
     </div>

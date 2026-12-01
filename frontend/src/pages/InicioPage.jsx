@@ -39,8 +39,10 @@ export default function InicioPage() {
     .slice(0, 3)
   const disponibles = citas.filter(cita => !impedimento(cita, ahora, historias.ids)).length
 
+  const disponibilidadLista = Boolean(datos && historias.ids && !error && !historias.error)
+
   return <section className="inicio-page">
-    <header className="page-heading">
+    <header className="page-heading inicio-cabecera">
       <div><h1>Inicio</h1><p>{fechaTexto(hoy, { dateStyle: 'full' })}</p></div>
       <Link className="button button--primary" to="/citas/agendar">＋ Agendar cita</Link>
     </header>
@@ -54,24 +56,31 @@ export default function InicioPage() {
             setIntento(n => n + 1)
           }}>Reintentar</button>
         </> : !datos ? <p role="status">Cargando agenda…</p> : <>
-          <p><strong>{citas.length}</strong> {citas.length === 1 ? 'cita en total' : 'citas en total'}</p>
+          <p className="inicio-total"><strong>{citas.length}</strong> {citas.length === 1 ? 'cita en total' : 'citas en total'}</p>
           <ul className="inicio-estados">{estados.map(estado => <li key={estado}>
-            {estado} <strong>{citas.filter(cita => cita.estado === estado).length}</strong>
+            <span className="citas-badge" data-estado={estado}>
+              {estado} <strong>{citas.filter(cita => cita.estado === estado).length}</strong>
+            </span>
           </li>)}</ul>
           <h3>Próximas citas</h3>
-          {proximas.length ? <ul className="inicio-citas">{proximas.map(cita => <li key={cita.idCita}>
-            <strong>{cita.fechaHora.slice(11, 16)}</strong>
-            <div>{nombreCompleto(datos.pacientes.get(cita.idPaciente)) || 'Paciente #' + cita.idPaciente}
-              <small>{nombreCompleto(datos.medicos.get(cita.idMedico)) || 'Médico #' + cita.idMedico}</small>
-            </div>
-          </li>)}</ul> : <p>{citas.length ? 'No quedan próximas citas hoy.' : 'Hoy no hay citas agendadas.'}</p>}
+          {proximas.length ? <table className="inicio-citas" aria-label="Próximas citas">
+            <thead><tr><th scope="col">Hora</th><th scope="col">Paciente</th><th scope="col">Médico</th></tr></thead>
+            <tbody>{proximas.map(cita => <tr key={cita.idCita}>
+              <th scope="row">{cita.fechaHora.slice(11, 16)}</th>
+              <td>{nombreCompleto(datos.pacientes.get(cita.idPaciente)) || 'Paciente #' + cita.idPaciente}</td>
+              <td>{nombreCompleto(datos.medicos.get(cita.idMedico)) || 'Médico #' + cita.idMedico}</td>
+            </tr>)}</tbody>
+          </table> : <p className="inicio-mensaje muted">{citas.length ? 'No quedan próximas citas hoy.' : 'Hoy no hay citas agendadas.'}</p>}
         </>}
       </section>
-      <section className="inicio-panel">
+      <section className="inicio-panel inicio-atenciones">
         <h2>Atenciones por registrar</h2>
-        <p role="status">{error || historias.error ? 'No se pudo verificar la disponibilidad.'
-          : datos && historias.ids ? disponibles + (disponibles === 1 ? ' cita disponible hoy' : ' citas disponibles hoy')
-            : 'Verificando disponibilidad…'}</p>
+        <p role="status" className="inicio-disponibilidad">
+          {disponibilidadLista ? <>
+            <strong>{disponibles}</strong>
+            <span>{disponibles === 1 ? 'cita disponible hoy' : 'citas disponibles hoy'}</span>
+          </> : error || historias.error ? 'No se pudo verificar la disponibilidad.' : 'Verificando disponibilidad…'}
+        </p>
         <Link className="button button--secondary" to="/citas?vista=atenciones">Ver atenciones</Link>
       </section>
     </div>

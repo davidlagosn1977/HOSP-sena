@@ -1,5 +1,4 @@
-import { useEffect } from 'react'
-import { seguirReloj } from './services/relojAgenda.js'
+import Acceso from './components/layout/Acceso.jsx'
 import RelojCitas from './components/citas/RelojCitas.jsx'
 import { createBrowserRouter, createRoutesFromElements, Route, RouterProvider } from 'react-router-dom'
 import InicioPage from './pages/InicioPage.jsx'
@@ -15,7 +14,7 @@ import RegistrarCorreccionPage from './pages/RegistrarCorreccionPage.jsx'
 import AppLayout from './components/layout/AppLayout.jsx'
 
 const router = createBrowserRouter(createRoutesFromElements(
-  <>
+  <Route element={<Acceso />}>
     <Route path="/" element={<AppLayout><RelojCitas><InicioPage /></RelojCitas></AppLayout>} />
     <Route path="/historias-clinicas/:idHistoria/registrar-correccion" element={<AppLayout><RegistrarCorreccionPage /></AppLayout>} />
     <Route path="/historias-clinicas" element={<AppLayout><HistoriaClinicaPage /></AppLayout>} />
@@ -33,10 +32,9 @@ const router = createBrowserRouter(createRoutesFromElements(
         </AppLayout>
       }
     />
-  </>
+  </Route>
 ))
 
 export default function App() {
-  useEffect(seguirReloj, [])
   return <RouterProvider router={router} />
 }

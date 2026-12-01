@@ -1,7 +1,9 @@
+import peticionApi from './peticionApi.js'
+
 async function request(path, { method = 'GET', body, signal } = {}) {
   let response
   try {
-    response = await fetch(path, {
+    response = await peticionApi(path, {
       method, signal,
       ...(body && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
     })

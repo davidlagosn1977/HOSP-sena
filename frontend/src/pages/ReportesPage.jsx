@@ -13,22 +13,34 @@ function filtrosIniciales() {
   return { desde: hoy.slice(0, 7) + '-01', hasta: hoy, idMedico: '' }
 }
 
-function ResumenPersonas({ titulo, conteo }) {
-  return <section className="reportes-panel">
+function TarjetaTotal({ titulo, tono, total, children }) {
+  return <section className="reportes-panel reportes-total" data-tono={tono}>
     <h3>{titulo}</h3>
+    <p className="reportes-valor">{total === null ? '—' : formato.format(total)}</p>
+    {children}
+  </section>
+}
+
+function ResumenPersonas({ titulo, tono, conteo }) {
+  return <TarjetaTotal titulo={titulo} tono={tono} total={conteo.activos + conteo.inactivos}>
     <dl className="reportes-conteos">
       <div><dt>Activos</dt><dd>{formato.format(conteo.activos)}</dd></div>
       <div><dt>Inactivos</dt><dd>{formato.format(conteo.inactivos)}</dd></div>
     </dl>
-  </section>
+  </TarjetaTotal>
 }
 
-function ResumenActual({ datos }) {
+function ResumenActual({ datos, general }) {
   return <section className="reportes-resumen" aria-labelledby="reportes-resumen">
     <h2 id="reportes-resumen">Resumen actual</h2>
     <div className="reportes-indicadores">
-      <ResumenPersonas titulo="Pacientes" conteo={datos.pacientes} />
-      <ResumenPersonas titulo="Médicos" conteo={datos.medicos} />
+      <ResumenPersonas titulo="Total de pacientes" tono="azul" conteo={datos.pacientes} />
+      <ResumenPersonas titulo="Total de médicos" tono="verde" conteo={datos.medicos} />
+      <TarjetaTotal titulo="Total de citas" tono="violeta" total={general?.total ?? null}>
+        <p className="reportes-nota muted" role="status">
+          {general?.error ? 'Total general no disponible' : general ? 'Histórico de citas' : 'Cargando total general…'}
+        </p>
+      </TarjetaTotal>
     </div>
     <section className="reportes-panel">
       <h3>Médicos activos por especialidad</h3>
@@ -55,7 +67,7 @@ function ResultadoCitas({ citas, filtros, medico }) {
         <tbody>{categorias.map(estado => <tr key={estado}>
           <th scope="row">{estado}</th><td>{formato.format(conteos.get(estado) ?? 0)}</td>
         </tr>)}</tbody>
-        <tfoot><tr><th scope="row">Total</th><td>{formato.format(citas.total)}</td></tr></tfoot>
+        <tfoot><tr><th scope="row">Total del período</th><td>{formato.format(citas.total)}</td></tr></tfoot>
       </table>
     </div>
   </>
@@ -66,6 +78,7 @@ export default function ReportesPage() {
   const [aplicados, setAplicados] = useState(filtros)
   const [resultado, setResultado] = useState(null)
   const [resumen, setResumen] = useState(null)
+  const [general, setGeneral] = useState(null)
   const [medicos, setMedicos] = useState(null)
   const [errorMedicos, setErrorMedicos] = useState('')
   const [intentoMedicos, setIntentoMedicos] = useState(0)
@@ -95,6 +108,16 @@ export default function ReportesPage() {
     return () => solicitud.abort()
   }, [aplicados])
 
+  useEffect(() => {
+    const solicitud = new AbortController()
+    consultarReporte({}, solicitud.signal).then(datos => {
+      if (!solicitud.signal.aborted) setGeneral({ total: datos.citas.total })
+    }).catch(() => {
+      if (!solicitud.signal.aborted) setGeneral({ error: true })
+    })
+    return () => solicitud.abort()
+  }, [])
+
   function cambiarFiltro({ target: { name, value } }) {
     setFiltros(prev => ({ ...prev, [name]: value }))
   }
@@ -106,7 +129,7 @@ export default function ReportesPage() {
 
   return <div className="reportes-page">
     <header className="page-heading"><h1>Reportes</h1></header>
-    {resumen ? <ResumenActual datos={resumen} /> :
+    {resumen ? <ResumenActual datos={resumen} general={general} /> :
       actual?.error ? null : <p role="status">Cargando resumen…</p>}
     <section className="patients-card" aria-labelledby="reportes-citas">
       <div className="reportes-cabecera">

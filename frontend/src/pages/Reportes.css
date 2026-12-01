@@ -21,21 +21,36 @@
   border-radius: var(--radius-surface);
 }
 
+.reportes-total[data-tono="azul"] { --acento: #124f92; --tinte: #edf5ff; --borde: #dce9fa; }
+.reportes-total[data-tono="verde"] { --acento: #155f50; --tinte: #edf7f3; --borde: #daede5; }
+.reportes-total[data-tono="violeta"] { --acento: #654398; --tinte: #f4f0fc; --borde: #e9e0f7; }
+
+.reportes-total {
+  background: linear-gradient(155deg, var(--tinte), var(--surface) 90%);
+  border-color: var(--borde);
+}
+
+.hosp-ui .reportes-valor {
+  margin-top: var(--space-2);
+  color: var(--acento);
+  font-size: 2.25rem;
+  line-height: 1.2;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
 .reportes-conteos {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-  margin: var(--space-4) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: var(--space-3) 0 0;
+  font-size: .85rem;
 }
 
-.reportes-conteos div {
-  padding: var(--space-3);
-  border-radius: var(--radius-control);
-  background: var(--surface-soft);
-}
-
-.reportes-conteos dt { color: var(--muted); font-size: .85rem; }
-.reportes-conteos dd { margin: 0; font-size: 1.4rem; font-weight: 600; }
+.reportes-conteos div { display: flex; gap: 6px; }
+.reportes-conteos dt { color: var(--muted); }
+.reportes-conteos dd { margin: 0; font-weight: 600; }
+.hosp-ui .reportes-nota { margin-top: var(--space-3); font-size: .85rem; }
 
 .reportes-especialidades {
   display: grid;
