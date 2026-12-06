@@ -1,15 +1,7 @@
-async function solicitar(ruta, opciones) {
-  const response = await fetch(ruta, opciones).catch(error => {
-    if (opciones.signal?.aborted) throw error
-    throw new Error('No se pudo conectar con el servidor.', { cause: error })
-  })
-  const resultado = await response.json().catch(() => null)
-  if (!response.ok || resultado?.success !== true) {
-    const error = new Error(resultado?.message || 'No se pudo completar la solicitud de citas.')
-    error.status = response.status
-    throw error
-  }
-  return resultado.data
+import solicitarApi from './solicitar.js'
+
+function solicitar(ruta, opciones) {
+  return solicitarApi(ruta, opciones, 'No se pudo completar la solicitud de citas.')
 }
 
 export function consultarAgenda(criterios, signal) {

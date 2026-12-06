@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { hoyAgenda } from '../components/citas/atencion.js'
+import { usePeriodoAgenda } from '../components/citas/useAtenciones.js'
 import AgendaDisponible from '../components/citas/AgendaDisponible.jsx'
 import PacienteCombobox from '../components/citas/PacienteCombobox.jsx'
 import Notification from '../components/common/Notification.jsx'
@@ -11,7 +13,6 @@ import './AgendarCita.css'
 const pasos = ['Disponibilidad', 'Detalles', 'Resumen y confirmación']
 const motivos = ['Chequeo preventivo', 'Consulta por síntomas o molestias', 'Valoración médica inicial',
   'Control o seguimiento', 'Revisión de resultados de exámenes', 'Evaluación o ajuste de tratamiento', 'Otro motivo']
-const hoy = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'America/Bogota' }).format(new Date())
 const fechaLarga = fecha => new Intl.DateTimeFormat('es-CO', { dateStyle: 'long', timeZone: 'America/Bogota' })
   .format(new Date(fecha + 'T12:00:00-05:00'))
 const nombre = persona => persona.nombres + ' ' + persona.apellidos
@@ -26,7 +27,7 @@ export default function AgendarCitaPage() {
   const [catalogos, setCatalogos] = useState(null)
   const [errorCatalogos, setErrorCatalogos] = useState('')
   const [intentoCatalogos, setIntentoCatalogos] = useState(0)
-  const [criterios, setCriterios] = useState(() => ({ idPaciente: '', idEspecialidad: '', fecha: hoy(), duracionMinutos: '30' }))
+  const [criterios, setCriterios] = useState(() => ({ idPaciente: '', idEspecialidad: '', fecha: hoyAgenda(), duracionMinutos: '30' }))
   const [revision, setRevision] = useState(0)
   const [seleccion, setSeleccion] = useState(null)
   const [tipo, setTipo] = useState('Presencial')
@@ -39,6 +40,14 @@ export default function AgendarCitaPage() {
   const bloqueo = useRef(false)
   const titulo = useRef(null)
   const navigate = useNavigate()
+  const periodo = usePeriodoAgenda()
+  const [periodoAnterior, setPeriodoAnterior] = useState(periodo)
+  if (periodo !== periodoAnterior) {
+    setPeriodoAnterior(periodo)
+    setPaso(0)
+    setSeleccion(null)
+    setCriterios({ ...criterios, fecha: hoyAgenda() })
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -68,7 +77,7 @@ export default function AgendarCitaPage() {
 
   const paciente = catalogos?.pacientes.find(p => String(p.idPaciente) === criterios.idPaciente)
   const especialidad = catalogos?.especialidades.find(e => String(e.idEspecialidad) === criterios.idEspecialidad)
-  const completo = paciente && especialidad && criterios.fecha >= hoy()
+  const completo = paciente && especialidad && criterios.fecha >= hoyAgenda()
   const motivo = (categoria === 'Otro motivo' ? otro : categoria).trim()
   const detallesValidos = (categoria !== 'Otro motivo' || Boolean(motivo)) &&
     new TextEncoder().encode(observaciones.trim()).length <= 65535
@@ -131,14 +140,14 @@ export default function AgendarCitaPage() {
             <option value="">{catalogos.especialidades.length ? 'Selecciona una especialidad' : 'Sin especialidades activas'}</option>
             {catalogos.especialidades.map(e => <option value={e.idEspecialidad} key={e.idEspecialidad}>{e.nombre}</option>)}
           </select></label>
-          <label className="field">Fecha<input type="date" required min={hoy()} name="fecha" value={criterios.fecha} onChange={cambiarCriterio} /></label>
+          <label className="field">Fecha<input type="date" required min={hoyAgenda()} name="fecha" value={criterios.fecha} onChange={cambiarCriterio} /></label>
           <label className="field">Duración<select name="duracionMinutos" value={criterios.duracionMinutos} onChange={cambiarCriterio}>
             {[30, 60, 90, 120].map(n => <option value={n} key={n}>{n} minutos</option>)}
           </select></label>
         </>}
       </section>
       <section className="cita-panel"><h2>Horarios disponibles</h2><p className="muted">05:00 – 22:00 · Hora de Colombia</p>
-        {completo ? <AgendaDisponible key={JSON.stringify([criterios, revision])} criterios={criterios} especialidad={especialidad.nombre}
+        {completo ? <AgendaDisponible key={JSON.stringify([criterios, revision, periodo])} criterios={criterios} especialidad={especialidad.nombre}
           seleccion={seleccion} elegir={opcion => {
             setSeleccion(opcion)
             if (opcion) setError('')

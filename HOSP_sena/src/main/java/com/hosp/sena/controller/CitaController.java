@@ -27,8 +27,9 @@ public class CitaController {
     }
 
     @GetMapping
-    public ApiResponse<List<Cita>> listar() throws SQLException {
-        return new ApiResponse<>(true, "Citas consultadas correctamente", servicio.listar());
+    public ApiResponse<List<Cita>> listar(
+            @RequestParam(value = "idMedico", required = false) Integer idMedico) throws SQLException {
+        return new ApiResponse<>(true, "Citas consultadas correctamente", servicio.listar(idMedico));
     }
 
     @GetMapping("/{id}")

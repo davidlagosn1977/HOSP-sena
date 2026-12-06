@@ -1,5 +1,7 @@
+import peticionApi from './peticionApi.js'
+
 export async function obtenerPacientes() {
-  const response = await fetch('/api/pacientes')
+  const response = await peticionApi('/api/pacientes')
 
   if (!response.ok) {
     throw new Error('Error al consultar los pacientes')
@@ -11,7 +13,7 @@ export async function obtenerPacientes() {
 }
 
 export async function registrarPaciente(paciente) {
-  const response = await fetch('/api/pacientes', {
+  const response = await peticionApi('/api/pacientes', {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -29,7 +31,7 @@ export async function registrarPaciente(paciente) {
 }
 
 export async function verificarPaciente(tipoDocumento, documento) {
-  const response = await fetch(
+  const response = await peticionApi(
     `/api/pacientes/verificar?tipoDocumento=${tipoDocumento}&documento=${documento}`
   )
 
@@ -45,7 +47,7 @@ export async function verificarPaciente(tipoDocumento, documento) {
 }
 
 export async function obtenerPacientePorId(id) {
-  const response = await fetch(`/api/pacientes/${id}`)
+  const response = await peticionApi(`/api/pacientes/${id}`)
 
   const result = await response.json()
 
@@ -59,7 +61,7 @@ export async function obtenerPacientePorId(id) {
 }
 
 export async function actualizarPaciente(id, paciente) {
-  const response = await fetch(`/api/pacientes/${id}`, {
+  const response = await peticionApi(`/api/pacientes/${id}`, {
     method: 'PUT',
     headers: {
       'Content-Type': 'application/json',
@@ -80,7 +82,7 @@ export async function actualizarPaciente(id, paciente) {
 
 
 export async function desactivarPaciente(id) {
-  const response = await fetch(`/api/pacientes/${id}`, {
+  const response = await peticionApi(`/api/pacientes/${id}`, {
     method: 'DELETE',
   })
 

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { listarMedicos, listarEspecialidades, obtenerMedico, registrarMedico, actualizarMedico, desactivarMedico } from '../services/medicoService.js'
+import VistasMedicos from '../components/medicos/VistasMedicos.jsx'
 import MedicoTable from '../components/medicos/MedicoTable.jsx'
 import MedicoForm from '../components/medicos/MedicoForm.jsx'
 import MedicoDetails from '../components/medicos/MedicoDetails.jsx'
@@ -87,7 +88,7 @@ export default function MedicosPage() {
     <div className="page-heading"><div><h1 id="medicos-title">Médicos</h1><p>Gestiona la información de médicos registrados en el sistema.</p></div>
       <button className="button button--primary" disabled={busy || !canForm} onClick={() => action('registro')}><span aria-hidden="true">＋</span> Registrar médico</button>
     </div>
-    <nav className="breadcrumb" aria-label="Ubicación"><span aria-current="page">Médicos</span></nav>
+    <VistasMedicos activa="Médicos" />
     <Notification message={success} type="success" onDismiss={() => setSuccess('')} />
     {!dialog && <Notification message={error} onDismiss={() => setError('')} />}
     {catalog.loading ? <p role="status">Cargando especialidades…</p> : catalog.error ? <div>

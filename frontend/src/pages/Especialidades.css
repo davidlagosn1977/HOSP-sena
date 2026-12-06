@@ -1,0 +1,26 @@
+.hosp-ui .especialidades-table {
+  table-layout: fixed;
+  min-width: 680px;
+}
+
+.especialidades-nombre { width: 24%; }
+.especialidades-estado { width: 8rem; }
+.especialidades-acciones { width: 14rem; }
+
+.especialidades-resumen {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.especialidades-table .table-actions .button {
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+
+.especialidades-detalle-titulo { margin: 0 0 8px; }
+.especialidades-detalle-texto {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

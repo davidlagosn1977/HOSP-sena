@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { listarCitas, obtenerCita } from '../services/citaService.js'
 import { obtenerPacientes } from '../services/pacienteService.js'
 import { listarMedicos, listarEspecialidades } from '../services/medicoService.js'
 import CalendarioCitas from '../components/citas/CalendarioCitas.jsx'
+import SelectorVistas from '../components/common/SelectorVistas.jsx'
+import Atenciones from '../components/citas/Atenciones.jsx'
 import DetalleCita from '../components/citas/DetalleCita.jsx'
 import { estados, modalidades, fechaTexto, nombreCompleto } from '../components/citas/agenda.js'
 import Pagination from '../components/common/PatientPagination.jsx'
@@ -25,7 +27,14 @@ function completar(c, datos) {
 }
 
 export default function CitasPage() {
-  const [vista, setVista] = useState('Listado')
+  const [params, setParams] = useSearchParams()
+  const vista = ({ calendario: 'Calendario', atenciones: 'Atenciones' })[params.get('vista')] || 'Listado'
+  function setVista(nombre, idCita) {
+    const destino = new URLSearchParams()
+    if (nombre !== 'Listado') destino.set('vista', nombre.toLowerCase())
+    if (idCita != null) destino.set('idCita', idCita)
+    setParams(destino)
+  }
   const [datos, setDatos] = useState(null)
   const [error, setError] = useState('')
   const [aviso, setAviso] = useState('')
@@ -66,13 +75,14 @@ export default function CitasPage() {
     setDatos(prev => ({ ...prev, citas: prev.citas.map(c => c.idCita === actualizada.idCita ? actualizada : c) }))
     setRevision(n => n + 1)
   }
-  const f = filtros[vista]
+  const f = filtros[vista] || vacios
   function filtrar(clave, valor) {
     setFiltros(prev => ({ ...prev, [vista]: { ...prev[vista], [clave]: valor } }))
     if (vista === 'Listado') setPagina(1)
   }
   const texto = limpiar(f.texto)
-  const citas = datos ? datos.citas.map(c => completar(c, datos)).filter(c => {
+  const completas = datos ? datos.citas.map(c => completar(c, datos)) : []
+  const citas = vista !== 'Atenciones' ? completas.filter(c => {
     const dia = c.fechaHora.slice(0,10)
     return (!f.estado || c.estado === f.estado) && (!f.modalidad || c.tipoCita === f.modalidad)
       && (!f.medico || String(c.idMedico) === f.medico) && (!f.especialidad || String(c.idEspecialidad) === f.especialidad)
@@ -99,11 +109,11 @@ export default function CitasPage() {
   </div>
   return <section className="citas-page"><header className="page-heading"><div><h1>Citas</h1><p>Gestiona y consulta las citas médicas del sistema.</p></div>
     <Link className="button button--primary" to="/citas/agendar">＋ Agendar cita</Link></header>
-    <div className="cita-segmentos citas-vistas" role="group" aria-label="Vistas de citas">{['Listado','Calendario'].map(v =>
-      <button aria-pressed={vista === v} key={v} onClick={() => setVista(v)}>{v}</button>)}</div>
+    <SelectorVistas etiqueta="Vistas de citas" opciones={['Listado', 'Calendario', 'Atenciones']} activa={vista} seleccionar={setVista} />
     <Notification message={aviso} type="success" onDismiss={() => setAviso('')} />
     <Notification message={error} />
     {!datos ? error ? <button className="button button--secondary" onClick={cargar}>Reintentar</button> : <p role="status">Cargando citas…</p>
+      : vista === 'Atenciones' ? <Atenciones citas={completas} medicos={datos.medicos} seleccion={params.get('idCita')} abrir={abrir} />
       : lista ? <section className="citas-panel"><h2>Listado de citas</h2>{controles}
         <div className="patient-table-scroll"><table className="patient-table"><thead><tr>
           {['Cita','Fecha y hora','Paciente','Médico','Especialidad','Tipo de cita','Estado','Acciones'].map(t => <th scope="col" key={t}>{t}</th>)}
@@ -118,6 +128,7 @@ export default function CitasPage() {
       </section> : <CalendarioCitas citas={citas} filtros={controles} abrir={abrir} />}
     {consultando && <p role="status">Consultando detalles…</p>}
     {detalle && <DetalleCita key={detalle.idCita} cita={detalle} especialidades={[...datos.especialidades.values()]}
+      irAtenciones={vista === 'Atenciones' ? null : () => { setDetalle(null); setVista('Atenciones', detalle.idCita) }}
       cerrar={() => setDetalle(null)} guardada={guardada} recargar={() => { setDetalle(null); abrir(detalle.idCita) }} />}
   </section>
 }

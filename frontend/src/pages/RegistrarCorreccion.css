@@ -1,0 +1,19 @@
+.correccion-paneles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.correccion-paneles > * { display: grid; grid-template-rows: subgrid; grid-row: span 5; align-items: start; }
+.correccion-paneles h2, .correccion-paneles h3, .correccion-paneles .field { margin: 0; }
+.correccion-paneles h2 { font-size: 1.25rem; }
+.correccion-paneles h2 small { color: var(--muted); font-size: .82rem; font-weight: 500; }
+.correccion-referencia { background: var(--surface-soft); }
+.correccion-referencia h3 { color: var(--muted); font-size: .9rem; }
+.correccion-referencia p { margin: 6px 0 0; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+.correccion-form textarea { width: 100%; line-height: 1.5; }
+.correccion-etiqueta, .correccion-acciones { display: flex; align-items: center; gap: 12px; }
+.correccion-etiqueta { justify-content: space-between; }
+.correccion-etiqueta .button { min-height: 32px; padding: 4px 10px; font-size: .8rem; }
+.correccion-acciones { justify-content: flex-end; flex-wrap: wrap; }
+.correccion-acciones a { text-decoration: none; }
+.correccion-acciones .muted { margin-right: auto; }
+@media (max-width: 850px) {
+  .correccion-paneles { grid-template-columns: minmax(0, 1fr); }
+  .correccion-paneles > * { grid-template-rows: auto; grid-row: auto; gap: 16px; }
+}

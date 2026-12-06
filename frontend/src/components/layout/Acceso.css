@@ -1,0 +1,27 @@
+.acceso-pagina {
+  min-height: 100dvh;
+  margin: -8px;
+  padding: 24px;
+  display: grid;
+  align-items: center;
+  justify-items: center;
+  background: linear-gradient(135deg, #f9fafc, #ecf2fa);
+}
+
+.acceso-tarjeta {
+  display: grid;
+  gap: var(--space-4);
+  width: min(100%, 440px);
+  padding: clamp(24px, 5vw, 40px);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+  box-shadow: var(--shadow-float);
+}
+
+.acceso-tarjeta img { width: 108px; height: auto; }
+.acceso-tarjeta h1 { font-size: 1.65rem; letter-spacing: -.025em; line-height: 1.2; }
+.acceso-formulario, .acceso-estado { display: grid; gap: var(--space-3); }
+.acceso-formulario .field { margin-bottom: 0; }
+.acceso-formulario small { color: var(--muted); font-weight: 400; }
+.acceso-formulario > .button { margin-top: 4px; }

@@ -1,0 +1,57 @@
+.hc-page { display: grid; gap: 18px; }
+.hc-page .citas-vistas { margin: 0; }
+.hc-page .hc-busqueda .field { margin: 0; max-width: 52rem; }
+.hc-busqueda .field > label { font-size: 1rem; }
+.hc-page .citas-panel h2 { margin: 0; }
+.hc-inicial { margin: 0; color: var(--muted); }
+.hc-resumen { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 32px; }
+.hc-resumen > div { flex: 1 1 12rem; overflow-wrap: anywhere; }
+.hc-resumen > div > span, .hc-datos dt { color: var(--muted); font-size: .87rem; }
+.hc-datos { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 0; }
+.hc-resumen .hc-datos { flex: 3 1 30rem; justify-content: space-between; }
+.hc-datos dd { margin: 4px 0 0; font-weight: 600; overflow-wrap: anywhere; }
+.hc-paneles { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.hc-panel { display: grid; gap: 16px; }
+.hc-panel > header, .hc-acciones { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.hc-panel > header { justify-content: space-between; }
+.hc-panel p { margin: 0; }
+.hc-version, .hc-registros small { padding: 4px 9px; background: var(--surface-soft); border-radius: var(--radius-control); font-size: .8rem; font-weight: 600; }
+.hc-texto { border-top: 1px solid var(--line); }
+.hc-texto h3 { font-size: 1rem; margin: 18px 0 6px; }
+.hc-texto p { margin: 0; max-width: 76ch; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+.hc-registros { list-style: none; display: grid; gap: 7px; max-height: 25rem; overflow-y: auto; margin: 0 -4px; padding: 4px; }
+.hc-registros button { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius-control); background: var(--surface); color: var(--ink); }
+.hc-registros button > span { display: grid; gap: 3px; min-width: 0; overflow-wrap: anywhere; }
+.hc-registros button span span { color: var(--muted); font-size: .87rem; }
+.hc-registros button:hover { background: var(--surface-soft); }
+.hc-registros button[aria-pressed="true"] { background: #eff5ff; border-color: var(--blue); }
+.hc-acciones .button { flex: 1 1 auto; }
+.hc-detalles { margin-bottom: 16px; }
+@media (max-width: 850px) {
+  .hc-paneles { grid-template-columns: 1fr; }
+}
+.hv-busqueda { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); align-items: end; gap: 16px 24px; }
+.hv-busqueda form, .hv-fila { display: flex; align-items: end; gap: 10px; }
+.hv-busqueda .field { min-width: 0; margin: 0; }
+.hv-busqueda form .field { flex: 1; }
+.hv-resumen { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 24px; }
+.hv-resumen details { flex-basis: 100%; color: var(--muted); }
+.hv-resumen summary { cursor: pointer; width: fit-content; }
+.hv-resumen details dl { margin-top: 12px; color: var(--ink); }
+.hv-resumen a { text-decoration: none; }
+.hv-vigente { background: #e7f5ed; color: #186341; border-radius: var(--radius-control); padding: 4px 9px; font-size: .84rem; font-weight: 600; }
+.hv-paneles { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+.hv-linea { list-style: none; margin: 0; padding: 3px 3px 3px 19px; display: grid; gap: 12px; max-height: 36rem; overflow-y: auto; }
+.hv-linea li { position: relative; padding: 14px; display: grid; gap: 6px; border: 1px solid var(--line); border-radius: var(--radius-control); overflow-wrap: anywhere; }
+.hv-linea li::before { content: ''; position: absolute; left: -14px; top: 21px; width: 8px; height: 8px; border-radius: 50%; background: var(--control-line); }
+.hv-linea li:not(:last-child)::after { content: ''; position: absolute; left: -11px; top: 31px; height: calc(100% + 2px); border-left: 1px solid var(--line); }
+.hv-linea li[data-seleccionada="true"] { border-color: var(--blue); background: #eff5ff; }
+.hv-linea li[data-seleccionada="true"]::before { background: var(--blue); }
+.hv-linea button { justify-self: start; }
+.hv-fila { align-items: center; flex-wrap: wrap; }
+.hv-fila time { color: var(--muted); font-size: .88rem; }
+.hv-motivo { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 850px) {
+  .hv-paneles { grid-template-columns: 1fr; }
+  .hv-linea { max-height: 20rem; }
+}

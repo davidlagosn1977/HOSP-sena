@@ -2,7 +2,7 @@
 .hosp-ui { --ink: #202a39; --muted: #606d7d; --line: #e8ecf1; --blue: #0868d9; --blue-hover: #0058bd; --surface: #fff; --surface-soft: #f6f8fa; --control-line: #c4ccd7; --danger: #b42338; --radius-control: 10px; --radius-surface: 18px; --radius-modal: 22px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --shadow-card: 0 2px 8px #202a3904; --shadow-float: 0 12px 32px #202a3914, 0 2px 6px #202a3908; --shadow-modal: 0 24px 64px #17233326; --transition: 150ms ease; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); line-height: 1.5; }
 .hosp-ui, .hosp-ui * { box-sizing: border-box; }
 .hosp-ui h1, .hosp-ui h2, .hosp-ui p { margin: 0; }
-.hosp-ui button, .hosp-ui input, .hosp-ui select { font: inherit; }
+.hosp-ui button, .hosp-ui input, .hosp-ui select, .hosp-ui .especialidad-descripcion { font: inherit; }
 .hosp-ui button { cursor: pointer; }
 .hosp-ui button:disabled { cursor: not-allowed; opacity: .55; }
 .hosp-ui :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
@@ -95,9 +95,10 @@
 .field-group legend { font-size: 1rem; font-weight: 650; padding: 0 6px; }
 .field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 16px; font-weight: 600; font-size: .85rem; }
 .field:last-child { margin-bottom: 0; }
-.field input, .field select { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); color: var(--ink); font-weight: 400; }
+.field input, .field select, .field .especialidad-descripcion { width: 100%; min-width: 0; min-height: 44px; padding: 9px 11px; background: var(--surface); border: 1px solid var(--control-line); border-radius: var(--radius-control); color: var(--ink); font-weight: 400; }
 .field input::placeholder, .search-field input::placeholder { color: #657797; opacity: 1; }
-.field input:focus, .field select:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+.field .especialidad-descripcion { resize: vertical; }
+.field input:focus, .field select:focus, .field .especialidad-descripcion:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
 .match-notice { font-size: .85rem; padding: 12px; background: #eaf2ff; border: 1px solid #c8ddfb; border-radius: 9px; margin-bottom: 16px; }
 .text-button { color: #075cbd; background: none; border: 0; padding: 8px 0 0; font-weight: 600 !important; text-decoration: underline; }
 .patient-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; padding: 0 8px; }
@@ -164,7 +165,7 @@
   .app-header { min-height: 48px; padding: 12px 18px; font-size: .75rem; }
   .app-header { flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
   .global-search { flex-basis: 100%; }
-  .header-actions { gap: 12px; }
+  .header-actions { max-width: 100%; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
   .patients-pagination { padding: 16px; gap: 14px; }
   .patients-pagination > p { flex-basis: 100%; }
   .page-heading { flex-direction: column; gap: 16px; }
